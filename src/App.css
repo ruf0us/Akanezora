@@ -1,0 +1,203 @@
+/* アプリ全体のテーマ変数と共通レイアウト */
+
+.app-root {
+  --bg: #f5efe1;
+  --fg: #1a1a1a;
+  --sub: #5c5548;
+  --surface: #ece3d0;
+  --surface-2: #e2d7c0;
+  --panel: rgba(245, 239, 225, 0.96);
+  --border: rgba(26, 26, 26, 0.14);
+  --accent: #b04a2e;
+  --accent-contrast: #fff8f0;
+  --btn-bg: rgba(26, 26, 26, 0.06);
+  --danger: #a8322a;
+  --ok: #4a6b3a;
+  --shadow: 0 8px 24px rgba(60, 40, 20, 0.14);
+
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--fg);
+  color-scheme: light;
+  transition: background-color 180ms ease, color 180ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.app-root[data-theme='dark'] {
+  --bg: #111111;
+  --fg: #b8b8b8;
+  --sub: #8c8c8c;
+  --surface: #1c1c1c;
+  --surface-2: #262626;
+  --panel: rgba(17, 17, 17, 0.96);
+  --border: rgba(184, 184, 184, 0.18);
+  --accent: #d98a6c;
+  --accent-contrast: #1a1410;
+  --btn-bg: rgba(184, 184, 184, 0.1);
+  --danger: #e0857a;
+  --ok: #8fbf7a;
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  color-scheme: dark;
+}
+
+.app-boot {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--sub);
+  font-size: 14px;
+}
+
+/* ヘッダー */
+.app-header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: calc(env(safe-area-inset-top, 0px) + 10px) 16px 10px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.app-brand {
+  margin: 0 auto 0 0;
+  font-family: 'Hiragino Mincho ProN', 'Hiragino Mincho Pro', 'Yu Mincho', 'YuMincho',
+    'Noto Serif JP', serif;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  line-height: 1.2;
+  color: var(--fg);
+}
+
+.app-nav {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--btn-bg);
+}
+
+.nav-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--sub);
+  border-radius: 9px;
+  padding: 8px 16px;
+  min-height: 36px;
+  font-size: 14px;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.nav-btn[aria-current='page'] {
+  background: var(--bg);
+  color: var(--fg);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+/* 画面共通 */
+.screen {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: 14px 16px calc(env(safe-area-inset-bottom, 0px) + 24px);
+}
+
+.btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--btn-bg);
+  color: var(--fg);
+  border-radius: 10px;
+  padding: 8px 12px;
+  min-height: 38px;
+  font-size: 13px;
+  line-height: 1.25;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.btn:active {
+  opacity: 0.65;
+}
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.btn-primary {
+  background: var(--accent);
+  border-color: transparent;
+  color: var(--accent-contrast);
+  font-weight: 600;
+}
+
+.btn-danger {
+  color: var(--danger);
+  border-color: var(--danger);
+  background: transparent;
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.screen-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 48px 16px;
+  color: var(--sub);
+  font-size: 14px;
+  text-align: center;
+  line-height: 1.7;
+}
+
+.screen-message strong {
+  color: var(--fg);
+  font-size: 16px;
+}
+
+.screen-message .btn-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  line-height: 1.5;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.badge-done {
+  background: var(--ok);
+  color: var(--bg);
+}
+
+.badge-accent {
+  border: 1px solid var(--accent);
+  color: var(--accent);
+}
+
+.badge-muted {
+  background: var(--btn-bg);
+  color: var(--sub);
+}

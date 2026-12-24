@@ -1,0 +1,152 @@
+/* 本棚画面 */
+
+.shelf-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.shelf-summary {
+  margin: 0;
+  color: var(--sub);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.shelf-summary span {
+  margin-left: 4px;
+}
+
+.shelf-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.shelf-item {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.shelf-item-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  padding: 12px 12px 12px 14px;
+}
+
+.shelf-open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  padding: 0;
+  cursor: pointer;
+}
+
+.shelf-title {
+  color: var(--fg);
+  font-family: 'Hiragino Mincho ProN', 'Hiragino Mincho Pro', 'Yu Mincho', 'YuMincho',
+    'Noto Serif JP', serif;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.shelf-author {
+  color: var(--sub);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.shelf-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 3px;
+  min-height: 20px;
+}
+
+.shelf-percent {
+  color: var(--fg);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.shelf-state {
+  color: var(--sub);
+  font-size: 11px;
+}
+
+.progress-bar {
+  display: block;
+  width: 100%;
+  height: 4px;
+  margin-top: 4px;
+  border-radius: 999px;
+  background: var(--btn-bg);
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+.btn-remove {
+  flex: none;
+  align-self: center;
+  min-height: 34px;
+  padding: 6px 10px;
+  font-size: 12px;
+  color: var(--sub);
+}
+
+.shelf-confirm {
+  padding: 12px 14px 14px;
+  border-top: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+.shelf-confirm p {
+  margin: 0 0 10px;
+  color: var(--fg);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.shelf-confirm-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.shelf-error {
+  margin: 0;
+  padding: 8px 14px 12px;
+  color: var(--danger);
+  font-size: 12px;
+  line-height: 1.5;
+  background: var(--surface-2);
+}
+
+.shelf-empty {
+  padding-top: 72px;
+}

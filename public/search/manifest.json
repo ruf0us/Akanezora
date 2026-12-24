@@ -1,0 +1,80 @@
+{
+  "generatedAt": "2026-12-24T00:43:23.248Z",
+  "source": "https://www.aozora.gr.jp/index_pages/list_person_all_extended_utf8.zip",
+  "works": 17626,
+  "persons": 1137,
+  "rows": [
+    {
+      "id": "a",
+      "label": "あ",
+      "works": 2739,
+      "persons": 228
+    },
+    {
+      "id": "ka",
+      "label": "か",
+      "works": 3212,
+      "persons": 188
+    },
+    {
+      "id": "sa",
+      "label": "さ",
+      "works": 3612,
+      "persons": 136
+    },
+    {
+      "id": "ta",
+      "label": "た",
+      "works": 2031,
+      "persons": 152
+    },
+    {
+      "id": "na",
+      "label": "な",
+      "works": 929,
+      "persons": 81
+    },
+    {
+      "id": "ha",
+      "label": "は",
+      "works": 2479,
+      "persons": 136
+    },
+    {
+      "id": "ma",
+      "label": "ま",
+      "works": 1032,
+      "persons": 114
+    },
+    {
+      "id": "ya",
+      "label": "や",
+      "works": 752,
+      "persons": 66
+    },
+    {
+      "id": "ra",
+      "label": "ら",
+      "works": 477,
+      "persons": 23
+    },
+    {
+      "id": "wa",
+      "label": "わ",
+      "works": 350,
+      "persons": 13
+    },
+    {
+      "id": "alnum",
+      "label": "英数",
+      "works": 10,
+      "persons": 0
+    },
+    {
+      "id": "other",
+      "label": "他",
+      "works": 3,
+      "persons": 0
+    }
+  ]
+}

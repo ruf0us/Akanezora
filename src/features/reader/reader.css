@@ -1,0 +1,359 @@
+/* 読書画面 */
+
+.reader-root {
+  --pad-x: 20px;
+  --pad-top: calc(14px + env(safe-area-inset-top, 0px));
+  --pad-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  --reader-font: 'Hiragino Mincho ProN', 'Hiragino Mincho Pro', 'Yu Mincho', 'YuMincho',
+    'Noto Serif JP', 'Noto Serif CJK JP', serif;
+  --page-w: 100vw;
+  --page-h: 100dvh;
+  --font-size: 16px;
+  --line-height: 1.9;
+  --tx: 0px;
+
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--fg);
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.reader-viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--bg);
+  transition: background-color 180ms ease;
+}
+
+/* 左右の余白部分に隣接ページの内容が覗かないようマスクする（幅はページごとに JS が設定） */
+.reader-viewport::before,
+.reader-viewport::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--bg);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.reader-viewport::before {
+  left: 0;
+  width: var(--mask-left, 20px);
+}
+
+.reader-viewport::after {
+  right: 0;
+  width: var(--mask-right, 20px);
+}
+
+/*
+ * 検証結果: vertical-rl のマルチカラムは列が縦方向に並んでしまうため採用しない。
+ * 縦書きの連続した「帯」（width: max-content）を作り、1ページ分の行数×行送りだけ
+ * translateX で動かす方式にする。行位置がページ境界で揃う。
+ */
+.reader-track {
+  position: absolute;
+  top: var(--pad-top);
+  bottom: var(--pad-bottom);
+  right: 0;
+  width: max-content;
+  height: auto;
+  writing-mode: vertical-rl;
+  -webkit-writing-mode: vertical-rl;
+  text-orientation: mixed;
+  font-family: var(--reader-font);
+  font-size: var(--font-size);
+  line-height: var(--line-height);
+  font-kerning: normal;
+  transform: translate3d(var(--tx), 0, 0);
+  transition: transform 180ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  will-change: transform;
+}
+
+.reader-track p {
+  margin: 0;
+  padding: 0;
+}
+
+.reader-track .empty-line {
+  min-height: 1em;
+}
+
+.reader-track ruby {
+  ruby-position: over;
+  -webkit-ruby-position: over;
+}
+
+.reader-track ruby rt {
+  font-size: 0.5em;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.reader-track .gaiji {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.12em;
+  object-fit: contain;
+}
+
+.reader-track .illustration-line {
+  line-height: 0;
+  break-inside: avoid;
+  margin: 0;
+  padding: 0;
+}
+
+.reader-track .illustration {
+  display: block;
+  line-height: 0;
+  overflow: hidden;
+}
+
+.reader-track .illustration img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* タップゾーン（左25%: 次ページ / 中央50%: コントローラ / 右25%: 前ページ） */
+.reader-tap-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  cursor: pointer;
+}
+
+.reader-chrome {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.chrome-top,
+.chrome-bottom {
+  pointer-events: auto;
+  background: var(--panel);
+  border-color: var(--border);
+  color: var(--fg);
+}
+
+.chrome-top {
+  padding: calc(env(safe-area-inset-top, 0px) + 10px) 14px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.chrome-title {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.chrome-title strong {
+  min-width: 0;
+  font-family: var(--reader-font);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.chrome-subtitle {
+  margin-left: 0.35em;
+  font-size: 0.82em;
+  font-weight: 500;
+  color: var(--sub);
+}
+
+.chrome-pages {
+  flex: none;
+  padding-top: 3px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--sub);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.chrome-meta {
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--sub);
+  line-height: 1.5;
+}
+
+.chrome-bottom {
+  max-height: 66vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 10px 14px calc(env(safe-area-inset-bottom, 0px) + 10px);
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.chrome-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chrome-row .spacer {
+  flex: 1;
+}
+
+.chrome-btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--btn-bg);
+  color: inherit;
+  border-radius: 8px;
+  padding: 7px 11px;
+  min-height: 34px;
+  font-size: 13px;
+  line-height: 1.2;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.chrome-btn:active {
+  opacity: 0.65;
+}
+
+.chrome-btn-primary {
+  background: var(--accent);
+  border-color: transparent;
+  color: var(--accent-contrast);
+  font-weight: 600;
+}
+
+.chrome-btn[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.chrome-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.chrome-label {
+  font-size: 12px;
+  color: var(--sub);
+}
+
+.chrome-num {
+  min-width: 34px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.chrome-slider {
+  width: 100%;
+  accent-color: var(--accent);
+  margin: 0;
+}
+
+.reader-status {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: var(--bg);
+  color: var(--sub);
+  font-size: 14px;
+  line-height: 1.7;
+  padding: 24px;
+  text-align: center;
+}
+
+.reader-status strong {
+  color: var(--fg);
+  font-family: var(--reader-font);
+  font-size: 18px;
+}
+
+.reader-status .chrome-btn {
+  pointer-events: auto;
+}
+
+.reader-status-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* 底本情報シート */
+.reader-sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: flex-end;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.reader-sheet {
+  width: 100%;
+  max-height: 74%;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--fg);
+  border-top: 1px solid var(--border);
+  border-radius: 16px 16px 0 0;
+  box-shadow: var(--shadow);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.reader-sheet-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.reader-sheet-head strong {
+  font-family: var(--reader-font);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.reader-sheet-body {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 12px 16px 18px;
+}
+
+.reader-sheet-body p {
+  margin: 0 0 8px;
+  color: var(--fg);
+  font-family: var(--reader-font);
+  font-size: 13px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
