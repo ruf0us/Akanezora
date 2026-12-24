@@ -376,12 +376,24 @@ export function ReaderScreen({
     const innerWidth = width - 2 * padX
 
     // 挿絵の表示サイズを確定してから、実際の描画位置を測る。
-    // 断片矩形とトラック右端はどちらも現在の transform 込みの画面座標なので、
-    // 両者の差を取れば transform に依存しない「トラック右端からの距離」になる。
+    // 現在の transform（ページ位置）が掛かったままだと、サブピクセルの丸め誤差で
+    // 行のすき間の判定が変わり、計測のたびにページ割りがずれることがある。
+    // 計測中だけ transform を外して、常に同じ未変形の座標で測る。
     layoutIllustrations(track, innerWidth, lineStep)
-    const originRight = track.getBoundingClientRect().right
-    const items = collectInkItems(track, originRight)
-    const pages = buildPages(items, innerWidth)
+    const prevTransition = track.style.transition
+    const prevTransform = track.style.transform
+    track.style.transition = 'none'
+    track.style.transform = 'none'
+    let items: InkItem[] = []
+    let pages: PageLayout[] = [{ start: 0, end: innerWidth }]
+    try {
+      const originRight = track.getBoundingClientRect().right
+      items = collectInkItems(track, originRight)
+      pages = buildPages(items, innerWidth)
+    } finally {
+      track.style.transition = prevTransition
+      track.style.transform = prevTransform
+    }
     const total = Math.max(1, pages.length)
 
     // 同じレイアウト（総ページ数が一致）なら保存ページを優先し、そうでなければ進捗率から復元する
@@ -400,11 +412,11 @@ export function ReaderScreen({
     setPage(restored)
   }, [])
 
-  // 本文描画・文字サイズ変更後にレイアウト計測
+  // 本文描画・文字サイズ・フォント変更後にレイアウト計測
   useLayoutEffect(() => {
     if (!data) return
     measure()
-  }, [data, settings.fontSize, measure])
+  }, [data, settings.fontSize, settings.font, measure])
 
   // ビューポートサイズ変更（画面回転・ウィンドウリサイズ）
   useEffect(() => {
@@ -414,6 +426,28 @@ export function ReaderScreen({
     observer.observe(viewportEl)
     return () => observer.disconnect()
   }, [measure, data])
+
+  // フォントの読み込み完了・切り替え後に再計測する。
+  // 起動直後はフォント確定前のレイアウトで計測してしまうことがあるため、
+  // フォントが揃った時点でもう一度ページ割りを計算し直す。
+  useEffect(() => {
+    if (!data) return
+    let cancelled = false
+    const remeasure = () => {
+      if (!cancelled) measure()
+    }
+    const fontSet = document.fonts
+    if (fontSet) {
+      fontSet.ready.then(remeasure).catch(() => {})
+      fontSet.addEventListener?.('loadingdone', remeasure)
+    }
+    const frame = window.requestAnimationFrame(remeasure)
+    return () => {
+      cancelled = true
+      window.cancelAnimationFrame(frame)
+      fontSet?.removeEventListener?.('loadingdone', remeasure)
+    }
+  }, [data, measure])
 
   // 読書位置の保存（デバウンス）
   useEffect(() => {
@@ -467,17 +501,24 @@ export function ReaderScreen({
     }
   }, [bookId])
 
-  const goNext = useCallback(() => {
-    if (status !== 'ready') return
-    setShowChrome(false)
-    setPage((prev) => Math.min(totalPages - 1, prev + 1))
-  }, [status, totalPages])
+  // keepChrome が true のときはコントロールを閉じない（コントローラ内のボタン用）
+  const goNext = useCallback(
+    (keepChrome = false) => {
+      if (status !== 'ready') return
+      if (!keepChrome) setShowChrome(false)
+      setPage((prev) => Math.min(totalPages - 1, prev + 1))
+    },
+    [status, totalPages],
+  )
 
-  const goPrev = useCallback(() => {
-    if (status !== 'ready') return
-    setShowChrome(false)
-    setPage((prev) => Math.max(0, prev - 1))
-  }, [status])
+  const goPrev = useCallback(
+    (keepChrome = false) => {
+      if (status !== 'ready') return
+      if (!keepChrome) setShowChrome(false)
+      setPage((prev) => Math.max(0, prev - 1))
+    },
+    [status],
+  )
 
   // キーボード（デスクトップ検証・補助）: ← 次ページ / → 前ページ
   useEffect(() => {
@@ -643,7 +684,7 @@ export function ReaderScreen({
               <button
                 type="button"
                 className="chrome-btn"
-                onClick={goNext}
+                onClick={() => goNext(true)}
                 disabled={page >= totalPages - 1}
               >
                 ◀ 次ページ
@@ -651,7 +692,7 @@ export function ReaderScreen({
               <button
                 type="button"
                 className="chrome-btn"
-                onClick={goPrev}
+                onClick={() => goPrev(true)}
                 disabled={page === 0}
               >
                 前ページ ▶
