@@ -8,6 +8,9 @@ import type {
   WorkSummary,
 } from '../../lib/search/types'
 import {
+  filterByDan,
+  findRowDan,
+  getRowDans,
   loadAllPersons,
   loadAllWorks,
   loadManifest,
@@ -57,6 +60,7 @@ export function SearchScreen({
   const [query, setQuery] = useState('')
   const [appliedQuery, setAppliedQuery] = useState('')
   const [rowId, setRowId] = useState('a')
+  const [danId, setDanId] = useState('a')
   const [selectedPerson, setSelectedPerson] = useState<PersonSummary | null>(null)
 
   const [manifest, setManifest] = useState<SearchManifest | null>(null)
@@ -74,6 +78,7 @@ export function SearchScreen({
   const screenRef = useRef<HTMLDivElement>(null)
 
   const downloadedIds = useMemo(() => new Set(books.map((book) => book.id)), [books])
+  const dans = useMemo(() => getRowDans(rowId), [rowId])
 
   const scrollToTop = useCallback(() => {
     screenRef.current?.scrollTo({ top: 0 })
@@ -118,16 +123,17 @@ export function SearchScreen({
 
     const run = async () => {
       try {
+        const dan = findRowDan(rowId, danId)
         if (mode === 'works') {
           const items = useQuery
             ? searchWorks(await loadAllWorks(), appliedQuery)
-            : await loadWorkRow(rowId)
+            : filterByDan(await loadWorkRow(rowId), dan)
           if (cancelled) return
           setList({ ...EMPTY_LIST, status: 'ready', works: items, searching: useQuery })
         } else {
           const items = useQuery
             ? searchPersons(await loadAllPersons(), appliedQuery)
-            : await loadPersonRow(rowId)
+            : filterByDan(await loadPersonRow(rowId), dan)
           if (cancelled) return
           setList({ ...EMPTY_LIST, status: 'ready', persons: items, searching: useQuery })
         }
@@ -145,7 +151,7 @@ export function SearchScreen({
     return () => {
       cancelled = true
     }
-  }, [manifestStatus, manifest, mode, appliedQuery, rowId, listRetry, selectedPerson])
+  }, [manifestStatus, manifest, mode, appliedQuery, rowId, danId, listRetry, selectedPerson])
 
   const handleDownload = useCallback(
     async (work: WorkSummary) => {
@@ -187,8 +193,20 @@ export function SearchScreen({
     scrollToTop()
   }
 
+  // 行を選ぶと検索語をクリアし、その行の最初の段（あ行なら「あ」段）に切り替える
   const selectRow = (nextRowId: string) => {
+    setQuery('')
+    setAppliedQuery('')
     setRowId(nextRowId)
+    setDanId(getRowDans(nextRowId)[0]?.id ?? 'all')
+    setSelectedPerson(null)
+    scrollToTop()
+  }
+
+  const selectDan = (nextDanId: string) => {
+    setQuery('')
+    setAppliedQuery('')
+    setDanId(nextDanId)
     setSelectedPerson(null)
     scrollToTop()
   }
@@ -199,6 +217,11 @@ export function SearchScreen({
   }
 
   const rowLabel = manifest?.rows.find((row) => row.id === rowId)?.label ?? ''
+  const currentDan = findRowDan(rowId, danId)
+  // かな行は「あ行 あ段」のように行と段を示す（英数・他は行全体）
+  const browseLabel = currentDan.chars
+    ? `「${rowLabel}行 ${currentDan.label}段」`
+    : `「${rowLabel}」`
 
   const personWorks = useMemo(() => {
     if (!selectedPerson) return []
@@ -331,22 +354,33 @@ export function SearchScreen({
         </div>
 
         {manifestStatus === 'ready' && manifest && (
-          <div className="row-chips" role="group" aria-label="頭文字から探す">
-            {manifest.rows.map((row) => (
-              <button
-                key={row.id}
-                type="button"
-                className="row-chip"
-                aria-pressed={appliedQuery === '' && row.id === rowId}
-                onClick={() => {
-                  setQuery('')
-                  setAppliedQuery('')
-                  selectRow(row.id)
-                }}
-              >
-                {row.label}
-              </button>
-            ))}
+          <div className="chips-stack">
+            <div className="row-chips" role="group" aria-label="行から探す">
+              {manifest.rows.map((row) => (
+                <button
+                  key={row.id}
+                  type="button"
+                  className="row-chip"
+                  aria-pressed={appliedQuery === '' && row.id === rowId}
+                  onClick={() => selectRow(row.id)}
+                >
+                  {row.label}
+                </button>
+              ))}
+            </div>
+            <div className="row-chips dan-chips" role="group" aria-label="段から探す">
+              {dans.map((dan) => (
+                <button
+                  key={dan.id}
+                  type="button"
+                  className="row-chip dan-chip"
+                  aria-pressed={appliedQuery === '' && dan.id === danId}
+                  onClick={() => selectDan(dan.id)}
+                >
+                  {dan.label}
+                </button>
+              ))}
+            </div>
           </div>
         )}
       </div>
@@ -431,9 +465,7 @@ export function SearchScreen({
                   <span>
                     {list.searching
                       ? `「${appliedQuery}」の検索結果`
-                      : mode === 'works'
-                        ? `「${rowLabel}」の作品`
-                        : `「${rowLabel}」の作家`}
+                      : `${browseLabel}の${mode === 'works' ? '作品' : '作家'}`}
                   </span>
                   <strong>{totalCount} 件</strong>
                 </div>

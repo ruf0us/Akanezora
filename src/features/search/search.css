@@ -91,6 +91,12 @@
   cursor: pointer;
 }
 
+.chips-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
 .row-chips {
   display: flex;
   gap: 6px;
@@ -119,6 +125,26 @@
 }
 
 .row-chip[aria-pressed='true'] {
+  background: var(--accent);
+  border-color: transparent;
+  color: var(--accent-contrast);
+  font-weight: 600;
+}
+
+/* 段（あ・い・う…）は行より少し小さめのチップで、行の下に並べる */
+.dan-chips {
+  padding-left: 2px;
+}
+
+.dan-chip {
+  min-height: 30px;
+  padding: 4px 12px;
+  font-size: 13px;
+  background: var(--btn-bg);
+  border-color: transparent;
+}
+
+.dan-chip[aria-pressed='true'] {
   background: var(--accent);
   border-color: transparent;
   color: var(--accent-contrast);

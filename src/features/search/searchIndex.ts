@@ -102,6 +102,106 @@ export function normalizeSearchText(text: string): string {
     .replace(/\s+/g, '')
 }
 
+export interface DanDef {
+  id: string
+  label: string
+  /** この段に含まれる先頭文字（濁音・半濁音・小書き文字も同じ段に含める）。null は絞り込みなし */
+  chars: string[] | null
+}
+
+const ALL_DAN: DanDef[] = [{ id: 'all', label: 'すべて', chars: null }]
+
+/** 行（あ行・か行…）ごとの段の定義 */
+const ROW_DANS: Record<string, DanDef[]> = {
+  a: [
+    { id: 'a', label: 'あ', chars: ['あ', 'ぁ'] },
+    { id: 'i', label: 'い', chars: ['い', 'ぃ'] },
+    { id: 'u', label: 'う', chars: ['う', 'ぅ'] },
+    { id: 'e', label: 'え', chars: ['え', 'ぇ'] },
+    { id: 'o', label: 'お', chars: ['お', 'ぉ'] },
+  ],
+  ka: [
+    { id: 'ka', label: 'か', chars: ['か', 'が'] },
+    { id: 'ki', label: 'き', chars: ['き', 'ぎ'] },
+    { id: 'ku', label: 'く', chars: ['く', 'ぐ'] },
+    { id: 'ke', label: 'け', chars: ['け', 'げ'] },
+    { id: 'ko', label: 'こ', chars: ['こ', 'ご'] },
+  ],
+  sa: [
+    { id: 'sa', label: 'さ', chars: ['さ', 'ざ'] },
+    { id: 'shi', label: 'し', chars: ['し', 'じ'] },
+    { id: 'su', label: 'す', chars: ['す', 'ず'] },
+    { id: 'se', label: 'せ', chars: ['せ', 'ぜ'] },
+    { id: 'so', label: 'そ', chars: ['そ', 'ぞ'] },
+  ],
+  ta: [
+    { id: 'ta', label: 'た', chars: ['た', 'だ'] },
+    { id: 'chi', label: 'ち', chars: ['ち', 'ぢ'] },
+    { id: 'tsu', label: 'つ', chars: ['つ', 'づ', 'っ'] },
+    { id: 'te', label: 'て', chars: ['て', 'で'] },
+    { id: 'to', label: 'と', chars: ['と', 'ど'] },
+  ],
+  na: [
+    { id: 'na', label: 'な', chars: ['な'] },
+    { id: 'ni', label: 'に', chars: ['に'] },
+    { id: 'nu', label: 'ぬ', chars: ['ぬ'] },
+    { id: 'ne', label: 'ね', chars: ['ね'] },
+    { id: 'no', label: 'の', chars: ['の'] },
+  ],
+  ha: [
+    { id: 'ha', label: 'は', chars: ['は', 'ば', 'ぱ'] },
+    { id: 'hi', label: 'ひ', chars: ['ひ', 'び', 'ぴ'] },
+    { id: 'fu', label: 'ふ', chars: ['ふ', 'ぶ', 'ぷ'] },
+    { id: 'he', label: 'へ', chars: ['へ', 'べ', 'ぺ'] },
+    { id: 'ho', label: 'ほ', chars: ['ほ', 'ぼ', 'ぽ'] },
+  ],
+  ma: [
+    { id: 'ma', label: 'ま', chars: ['ま'] },
+    { id: 'mi', label: 'み', chars: ['み'] },
+    { id: 'mu', label: 'む', chars: ['む'] },
+    { id: 'me', label: 'め', chars: ['め'] },
+    { id: 'mo', label: 'も', chars: ['も'] },
+  ],
+  ya: [
+    { id: 'ya', label: 'や', chars: ['や', 'ゃ'] },
+    { id: 'yu', label: 'ゆ', chars: ['ゆ', 'ゅ'] },
+    { id: 'yo', label: 'よ', chars: ['よ', 'ょ'] },
+  ],
+  ra: [
+    { id: 'ra', label: 'ら', chars: ['ら'] },
+    { id: 'ri', label: 'り', chars: ['り'] },
+    { id: 'ru', label: 'る', chars: ['る'] },
+    { id: 're', label: 'れ', chars: ['れ'] },
+    { id: 'ro', label: 'ろ', chars: ['ろ'] },
+  ],
+  wa: [
+    { id: 'wa', label: 'わ', chars: ['わ', 'ゎ', 'ゐ'] },
+    { id: 'wo', label: 'を', chars: ['を', 'ゑ'] },
+    { id: 'n', label: 'ん', chars: ['ん'] },
+  ],
+}
+
+export function getRowDans(rowId: string): DanDef[] {
+  return ROW_DANS[rowId] ?? ALL_DAN
+}
+
+export function findRowDan(rowId: string, danId: string): DanDef {
+  const dans = getRowDans(rowId)
+  return dans.find((dan) => dan.id === danId) ?? dans[0]
+}
+
+/** ソート用読みの先頭1文字（小文字化・トリム済み） */
+export function firstSortChar(sortKey: string): string {
+  return Array.from((sortKey ?? '').trim().toLowerCase())[0] ?? ''
+}
+
+/** 行の全件から、指定した段の先頭文字で始まる項目だけを絞り込む */
+export function filterByDan<T extends { sortKey: string }>(items: T[], dan: DanDef): T[] {
+  if (!dan.chars) return items
+  const chars = new Set(dan.chars)
+  return items.filter((item) => chars.has(firstSortChar(item.sortKey)))
+}
+
 export function searchWorks(works: WorkSummary[], query: string): WorkSummary[] {
   const q = normalizeSearchText(query)
   if (!q) return []

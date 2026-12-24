@@ -295,7 +295,8 @@ export function ReaderScreen({
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   const [errorMessage, setErrorMessage] = useState('')
   const [reloadKey, setReloadKey] = useState(0)
-  const [showChrome, setShowChrome] = useState(true)
+  // 本を開いた直後はコントローラを隠し、本文を画面いっぱいに表示する
+  const [showChrome, setShowChrome] = useState(false)
   const [showNotes, setShowNotes] = useState(false)
   const [page, setPage] = useState(0)
   const [totalPages, setTotalPages] = useState(1)
@@ -321,7 +322,7 @@ export function ReaderScreen({
     setErrorMessage('')
     setPage(0)
     setTotalPages(1)
-    setShowChrome(true)
+    setShowChrome(false)
     setShowNotes(false)
     savedProgressRef.current = null
     latestProgressRef.current = null
