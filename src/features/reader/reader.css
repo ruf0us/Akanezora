@@ -268,6 +268,8 @@
   width: 100%;
   accent-color: var(--accent);
   margin: 0;
+  /* ページは右から左へ進むため、スライダーも右端が先頭・左端が末尾になるようにする */
+  direction: rtl;
 }
 
 .reader-status {

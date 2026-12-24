@@ -638,21 +638,22 @@ export function ReaderScreen({
                 本棚へ戻る
               </button>
               <span className="spacer" />
-              <button
-                type="button"
-                className="chrome-btn"
-                onClick={goPrev}
-                disabled={page === 0}
-              >
-                ◀ 前ページ
-              </button>
+              {/* 縦書きは右から左へ進むため、次ページを左、前ページを右に置く */}
               <button
                 type="button"
                 className="chrome-btn"
                 onClick={goNext}
                 disabled={page >= totalPages - 1}
               >
-                次ページ ▶
+                ◀ 次ページ
+              </button>
+              <button
+                type="button"
+                className="chrome-btn"
+                onClick={goPrev}
+                disabled={page === 0}
+              >
+                前ページ ▶
               </button>
             </div>
 
