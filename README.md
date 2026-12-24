@@ -150,6 +150,8 @@ vite.config.ts                   Vite + PWA（precache / runtimeCaching / manife
 - 作品・作家の検索インデックスは、青空文庫公式の
   `list_person_all_extended_utf8.zip` をもとに生成しています（作品 17,626 件、人物 1,137 件）。
 - 本文テキストは `aozorahack/aozorabunko_text`（GitHub）の raw から取得し、Shift_JIS でデコードしています。
+  本文の取得は Service Worker を通さずブラウザから直接行います（iOS Safari で SW 経由のクロスオリジン取得が
+  失敗する事例があるため）。オフライン読書は IndexedDB に保存した本文で動作します。
 - 画像（外字・挿絵）は公式サイトの URL を `<img>` で直接表示します（CORS 不要）。
   公式 ZIP は CORS ヘッダがないため、ブラウザから直接取得する方式は採用していません。
 - 公式サーバ外のテキスト URL を持つ外部リンク作品（87行）は検索・ダウンロード対象から除外しています。

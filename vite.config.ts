@@ -44,17 +44,11 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,ico}'],
         globIgnores: ['search/**'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
+        // 注意: 本文テキスト（raw.githubusercontent.com）は Service Worker で横取りしない。
+        // iOS Safari では SW 経由のクロスオリジン fetch が失敗することがあるため、
+        // ブラウザから直接取得する。ダウンロードした本文は IndexedDB に保存するので
+        // オフライン読書には影響しない。
         runtimeCaching: [
-          {
-            // 本文テキスト（GitHub ミラー、CORS 対応）
-            urlPattern: /^https:\/\/raw\.githubusercontent\.com\/aozorahack\/aozorabunko_text\//,
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'aozora-text-v1',
-              expiration: { maxEntries: 60, maxAgeSeconds: 60 * 60 * 24 * 365 },
-              cacheableResponse: { statuses: [200] },
-            },
-          },
           {
             // 公式サイトの外字・挿絵画像（opaque レスポンス status 0 もキャッシュ）
             urlPattern: /^https:\/\/www\.aozora\.gr\.jp\/(?:gaiji|cards)\//,
