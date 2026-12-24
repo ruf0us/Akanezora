@@ -25,6 +25,30 @@ export class DownloadError extends Error {
   }
 }
 
+function errorSummary(error: unknown): string {
+  if (error instanceof Error) return `${error.name}: ${error.message}`
+  return String(error)
+}
+
+/** 失敗時の切り分け用に、例外・Service Worker の状態・表示中の画面ビルドをまとめる */
+async function describeFailure(error: unknown): Promise<string> {
+  const asset =
+    Array.from(document.querySelectorAll<HTMLScriptElement>('script[src]'))
+      .map((script) => script.src.split('/').pop() ?? '')
+      .find((name) => name.startsWith('index-')) ?? '不明'
+  let swState = '非対応'
+  if ('serviceWorker' in navigator) {
+    if (navigator.serviceWorker.controller) {
+      const hasOldCache =
+        typeof caches !== 'undefined' ? await caches.has('aozora-text-v1').catch(() => false) : false
+      swState = `あり${hasOldCache ? '（旧本文キャッシュあり）' : ''}`
+    } else {
+      swState = 'なし'
+    }
+  }
+  return `詳細: ${errorSummary(error)} / SW: ${swState} / 画面: ${asset}`
+}
+
 /** 作品をダウンロードして保存する。すでに保存済みならそのまま返す。 */
 export async function downloadWork(work: WorkSummary): Promise<BookRecord> {
   const existing = await getBook(work.id)
@@ -35,7 +59,9 @@ export async function downloadWork(work: WorkSummary): Promise<BookRecord> {
     raw = await fetchAozoraText(work.mirrorPath)
   } catch (error) {
     console.warn('[akanezora] download failed', error)
-    throw new DownloadError('本文の取得に失敗しました。通信状況を確認して、再試行してください。')
+    throw new DownloadError(
+      `本文の取得に失敗しました。通信状況を確認して、再試行してください。（${await describeFailure(error)}）`,
+    )
   }
 
   let parsed: ReturnType<typeof parseAozoraText>
@@ -43,7 +69,7 @@ export async function downloadWork(work: WorkSummary): Promise<BookRecord> {
     parsed = parseAozoraText(raw, work.mirrorPath)
   } catch (error) {
     console.warn('[akanezora] parse failed', error)
-    throw new DownloadError('本文の解析に失敗しました。')
+    throw new DownloadError(`本文の解析に失敗しました。（${await describeFailure(error)}）`)
   }
 
   const book: BookRecord = {
@@ -67,7 +93,9 @@ export async function downloadWork(work: WorkSummary): Promise<BookRecord> {
     await saveDownloadedBook(book, body)
   } catch (error) {
     console.warn('[akanezora] save failed', error)
-    throw new DownloadError('端末への保存に失敗しました。空き容量を確認してください。')
+    throw new DownloadError(
+      `端末への保存に失敗しました。空き容量を確認してください。（${await describeFailure(error)}）`,
+    )
   }
   return book
 }
