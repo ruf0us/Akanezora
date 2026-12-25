@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { BookRecord } from '../../lib/db'
-import { downloadWork } from '../../lib/library'
+import { DownloadError, downloadWork } from '../../lib/library'
 import type {
   PersonSummary,
   PersonWork,
@@ -30,6 +30,11 @@ interface SearchScreenProps {
 }
 
 type Mode = 'works' | 'persons'
+
+interface DownloadErrorState {
+  message: string
+  officialUrl?: string
+}
 
 interface ListState {
   status: 'idle' | 'loading' | 'ready' | 'error'
@@ -73,7 +78,7 @@ export function SearchScreen({
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
 
   const [downloads, setDownloads] = useState<Record<string, 'downloading'>>({})
-  const [downloadErrors, setDownloadErrors] = useState<Record<string, string>>({})
+  const [downloadErrors, setDownloadErrors] = useState<Record<string, DownloadErrorState>>({})
 
   const screenRef = useRef<HTMLDivElement>(null)
 
@@ -179,7 +184,10 @@ export function SearchScreen({
         console.warn('[akanezora] download error', error)
         setDownloadErrors((prev) => ({
           ...prev,
-          [work.id]: error instanceof Error ? error.message : 'ダウンロードに失敗しました。',
+          [work.id]: {
+            message: error instanceof Error ? error.message : 'ダウンロードに失敗しました。',
+            officialUrl: error instanceof DownloadError ? error.officialUrl : undefined,
+          },
         }))
       }
     },
@@ -288,9 +296,19 @@ export function SearchScreen({
           )}
         </div>
         {downloadErrors[work.id] && (
-          <p className="dl-error" role="alert">
-            {downloadErrors[work.id]}
-          </p>
+          <div className="dl-error" role="alert">
+            <p>{downloadErrors[work.id].message}</p>
+            {downloadErrors[work.id].officialUrl && (
+              <a
+                className="dl-official"
+                href={downloadErrors[work.id].officialUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                青空文庫の公式ページで読む
+              </a>
+            )}
+          </div>
         )}
       </div>
       <div className="result-action">{renderDownloadAction(work)}</div>

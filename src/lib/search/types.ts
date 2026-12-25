@@ -29,6 +29,7 @@ export interface PersonWork {
   subtitle: string
   subtitleKana: string
   sortKey: string
+  cardUrl: string
   copyright: string
   mirrorPath: string
 }

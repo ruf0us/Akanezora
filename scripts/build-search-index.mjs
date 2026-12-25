@@ -243,6 +243,7 @@ async function main() {
             subtitle: w.subtitle,
             subtitleKana: w.subtitleKana,
             sortKey: w.sortKey,
+            cardUrl: w.cardUrl,
             copyright: w.copyright,
             mirrorPath: w.mirrorPath,
           })),

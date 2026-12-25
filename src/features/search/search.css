@@ -247,6 +247,18 @@
   line-height: 1.5;
 }
 
+.dl-error p {
+  margin: 0;
+}
+
+.dl-official {
+  display: inline-block;
+  margin-top: 2px;
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
 /* 作家一覧 */
 .person-item {
   padding: 0;

@@ -13,6 +13,8 @@
   検索結果や一覧から、その場で端末へダウンロードして保存。
   ダウンロード済みの作品には「読む」ボタンが表示され、タップするとそのまま読書画面を開きます。
   副題がある作品（例:「現代語訳　平家物語　01 第一巻」）は副題まで表示し、副題・副題読みも検索対象にします。
+  - 2023-03-23 以降に更新された著作権なし作品やミラーに存在しない著作権なし作品は、公式サイトから同期した本文をアプリに同梱しています。
+  - 著作権が存続している作品は同梱せず、取得できない場合に公式図書カードへのリンクを表示します。
 - **読書画面**
   - 縦書き・ルビ付き表示（行は右から左、ページも右から左へ進む）。
   - 左25%タップ＝次ページ、右25%タップ＝前ページ、中央50%タップ＝コントローラ表示切替。
@@ -56,8 +58,12 @@ npm install
 
 ```bash
 npm run index:build   # 公式 CSV から public/search/ を生成（.cache に CSV を保存）
+npm run texts:sync    # 公式サイトから著作権なしの不足・更新本文を public/texts/ に同期
 npm run icons:generate
 ```
+
+`texts:sync` は既存ファイルをスキップして不足分だけ取得します。対象をすべて取り直す場合は
+`npm run texts:sync -- --refresh` を実行してください（`public/texts/manifest.json` も更新されます）。
 
 ## 開発
 
@@ -116,9 +122,11 @@ set "VITE_BASE=/Akanezora/" && npm run preview
 public/
   icons/                         アプリアイコン（PNG）
   search/                        検索インデックス（manifest.json + works/persons チャンク）
+  texts/                         公式サイトから同期した本文（著作権なしのみ）と manifest.json
   apple-touch-icon.png, favicon.svg
 scripts/
   build-search-index.mjs         公式 CSV → 検索 JSON 生成
+  sync-aozora-texts.mjs          公式サイトから不足・更新本文を同期
   generate-icons.mjs             アイコン PNG/SVG 生成
 src/
   App.tsx                        画面シェル（起動時の振り分け・本棚／検索／読書の切替・設定）
@@ -149,12 +157,17 @@ vite.config.ts                   Vite + PWA（precache / runtimeCaching / manife
 
 - 作品・作家の検索インデックスは、青空文庫公式の
   `list_person_all_extended_utf8.zip` をもとに生成しています（作品 17,626 件、人物 1,137 件）。
-- 本文テキストは `aozorahack/aozorabunko_text`（GitHub）から取得し、Shift_JIS でデコードしています。
-  GitHub raw はレート制限（HTTP 429）になることがあるため、jsDelivr → raw.githack → raw.githubusercontent の順で
-  フォールバックします。本文の取得は Service Worker を通さずブラウザから直接行います（iOS Safari で SW 経由の
-  クロスオリジン取得が失敗する事例があるため）。オフライン読書は IndexedDB に保存した本文で動作します。
+- 本文テキストは、公式サイトから同期して同梱した著作権なし作品（`public/texts/`）を最優先で使い、
+  それ以外は `aozorahack/aozorabunko_text`（GitHub）の CDN ミラーから取得して Shift_JIS でデコードしています。
+  同期対象は著作権なし作品のうち、2023-03-23 以降に更新された作品とミラーに存在しない作品です。
+  - 同期済み本文は同一オリジンの `texts/` から取得します。
+  - ミラー取得は GitHub raw のレート制限（HTTP 429）を避けるため、jsDelivr → raw.githack → raw.githubusercontent の順で
+    フォールバックします。本文の取得は Service Worker を通さずブラウザから直接行います（iOS Safari で SW 経由の
+    クロスオリジン取得が失敗する事例があるため）。オフライン読書は IndexedDB に保存した本文で動作します。
+- 著作権が存続している作品（著作権フラグ「あり」）は青空文庫の取り扱い規準上再配布できないため同期対象外です。
+  ミラーにも存在しない場合は、ダウンロード失敗時に公式図書カードへのリンクを表示します。
 - 画像（外字・挿絵）は公式サイトの URL を `<img>` で直接表示します（CORS 不要）。
-  公式 ZIP は CORS ヘッダがないため、ブラウザから直接取得する方式は採用していません。
+  公式 ZIP は CORS ヘッダがないためブラウザから直接取得できず、同期スクリプトで取得した本文のみを同梱しています。
 - 公式サーバ外のテキスト URL を持つ外部リンク作品（87行）は検索・ダウンロード対象から除外しています。
 - IndexedDB のストア: `books`（書誌） / `bodies`（本文 HTML・底本情報） / `progress`（読書位置・読了） /
   `appState`（読書中の作品 ID・読書設定）。

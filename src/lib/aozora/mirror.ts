@@ -24,14 +24,47 @@ export function mirrorTextHost(base: string): string {
   }
 }
 
+function encodeMirrorPath(mirrorPath: string): string {
+  return mirrorPath
+    .split('/')
+    .map((segment) => encodeURIComponent(segment))
+    .join('/')
+}
+
 export function mirrorTextUrl(mirrorPath: string, base: string = MIRROR_TEXT_BASES[0]): string {
-  return (
-    base +
-    mirrorPath
-      .split('/')
-      .map((segment) => encodeURIComponent(segment))
-      .join('/')
-  )
+  return base + encodeMirrorPath(mirrorPath)
+}
+
+const SYNCED_MANIFEST_URL = `${import.meta.env.BASE_URL}texts/manifest.json`
+const SYNCED_TEXT_BASE = `${import.meta.env.BASE_URL}texts/`
+
+let syncedPathsPromise: Promise<Set<string> | null> | null = null
+
+/** 公式サイトから同期して同梱した本文の一覧を読み込む（初回のみ通信） */
+function loadSyncedTextPaths(): Promise<Set<string> | null> {
+  if (syncedPathsPromise) return syncedPathsPromise
+  syncedPathsPromise = (async () => {
+    try {
+      const res = await fetch(SYNCED_MANIFEST_URL)
+      if (!res.ok) return null
+      const data = (await res.json()) as { paths?: unknown }
+      if (!Array.isArray(data.paths)) return null
+      return new Set(data.paths.filter((path): path is string => typeof path === 'string'))
+    } catch (error) {
+      console.warn('[akanezora] synced text manifest fetch failed', error)
+      syncedPathsPromise = null
+      return null
+    }
+  })()
+  return syncedPathsPromise
+}
+
+export function syncedTextUrl(mirrorPath: string): string {
+  return SYNCED_TEXT_BASE + encodeMirrorPath(mirrorPath)
+}
+
+function decodeShiftJis(buffer: ArrayBuffer): string {
+  return new TextDecoder('shift_jis').decode(buffer)
 }
 
 /**
@@ -44,6 +77,21 @@ export async function fetchAozoraText(
 ): Promise<string> {
   const failures: string[] = []
 
+  // 公式サイトから同期して同梱した本文があれば最優先で使う（同一オリジン）
+  const syncedPaths = await loadSyncedTextPaths()
+  if (syncedPaths?.has(mirrorPath)) {
+    try {
+      const res = await fetch(syncedTextUrl(mirrorPath), { signal })
+      if (res.ok) return decodeShiftJis(await res.arrayBuffer())
+      console.warn('[akanezora] synced text http error', res.status)
+      failures.push(`同梱テキスト: HTTP ${res.status}`)
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') throw error
+      console.warn('[akanezora] synced text fetch error', error)
+      failures.push(`同梱テキスト: ${error instanceof Error ? error.message : String(error)}`)
+    }
+  }
+
   for (const base of MIRROR_TEXT_BASES) {
     const host = mirrorTextHost(base)
     try {
@@ -53,8 +101,7 @@ export async function fetchAozoraText(
         failures.push(`${host}: HTTP ${res.status}`)
         continue
       }
-      const buffer = await res.arrayBuffer()
-      return new TextDecoder('shift_jis').decode(buffer)
+      return decodeShiftJis(await res.arrayBuffer())
     } catch (error) {
       if (error instanceof DOMException && error.name === 'AbortError') throw error
       console.warn('[akanezora] text fetch error', host, error)

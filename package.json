@@ -9,6 +9,7 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "index:build": "node scripts/build-search-index.mjs",
+    "texts:sync": "node scripts/sync-aozora-texts.mjs",
     "icons:generate": "node scripts/generate-icons.mjs"
   },
   "dependencies": {

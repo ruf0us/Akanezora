@@ -266,7 +266,7 @@ export function workFromPerson(person: PersonSummary, personWork: PersonWork): W
     subtitle: personWork.subtitle ?? '',
     subtitleKana: personWork.subtitleKana ?? '',
     sortKey: personWork.sortKey,
-    cardUrl: '',
+    cardUrl: personWork.cardUrl,
     textUrl: '',
     mirrorPath: personWork.mirrorPath,
     copyright: personWork.copyright,

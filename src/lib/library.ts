@@ -19,9 +19,12 @@ import {
 import type { WorkSummary } from './search/types'
 
 export class DownloadError extends Error {
-  constructor(message: string) {
+  readonly officialUrl?: string
+
+  constructor(message: string, officialUrl?: string) {
     super(message)
     this.name = 'DownloadError'
+    this.officialUrl = officialUrl
   }
 }
 
@@ -59,6 +62,12 @@ export async function downloadWork(work: WorkSummary): Promise<BookRecord> {
     raw = await fetchAozoraText(work.mirrorPath)
   } catch (error) {
     console.warn('[akanezora] download failed', error)
+    if (work.copyright === 'あり') {
+      throw new DownloadError(
+        'この作品は著作権が存続しているため、アプリに同梱していません。青空文庫の公式ページでお読みください。',
+        work.cardUrl || undefined,
+      )
+    }
     throw new DownloadError(
       `本文の取得に失敗しました。通信状況を確認して、再試行してください。（${await describeFailure(error)}）`,
     )
