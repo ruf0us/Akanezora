@@ -355,7 +355,7 @@ export function ReaderScreen({
 
   // 現在の進捗率を保持（文字サイズ変更・画面回転時の復元に使う）
   useEffect(() => {
-    ratioRef.current = totalPages > 1 ? page / (totalPages - 1) : 1
+    ratioRef.current = totalPages > 1 ? page / (totalPages - 1) : 0
   }, [page, totalPages])
 
   // レイアウト計測（実際の行・ルビの位置からページを割り当て、保存位置から復元）
@@ -394,7 +394,8 @@ export function ReaderScreen({
       track.style.transition = prevTransition
       track.style.transform = prevTransform
     }
-    const total = Math.max(1, pages.length)
+    // 表紙（1ページ目）を含めた表示上の総ページ数
+    const total = Math.max(1, pages.length) + 1
 
     // 同じレイアウト（総ページ数が一致）なら保存ページを優先し、そうでなければ進捗率から復元する
     const saved = savedProgressRef.current
@@ -402,7 +403,10 @@ export function ReaderScreen({
     if (saved && saved.totalPages === total) {
       restored = Math.min(total - 1, Math.max(0, saved.page))
     } else {
-      restored = Math.min(total - 1, Math.max(0, Math.round(ratioRef.current * (total - 1))))
+      const byRatio = Math.round(ratioRef.current * (total - 1))
+      // 進捗率が 0 のときだけ表紙（0ページ目）。少しでも読んでいる場合は表紙に戻さない
+      restored = ratioRef.current > 0 ? Math.max(1, byRatio) : 0
+      restored = Math.min(total - 1, Math.max(0, restored))
     }
     savedProgressRef.current = null
     ratioRef.current = total > 1 ? restored / (total - 1) : 1
@@ -583,8 +587,10 @@ export function ReaderScreen({
         ? 100
         : 0
 
-  // 現在ページの表示窓に合わせて、左右マスクと横方向の移動量を決める
-  const safePage = layout.pages.length > 0 ? Math.min(page, layout.pages.length - 1) : -1
+  // 現在ページの表示窓に合わせて、左右マスクと横方向の移動量を決める。
+  // page 0 は表紙のため、本文トラックは最初の本文ページ（page 1 以降は page - 1）を表示しておく。
+  const textPage = Math.max(0, page - 1)
+  const safePage = layout.pages.length > 0 ? Math.min(textPage, layout.pages.length - 1) : -1
   const currentPageLayout = safePage >= 0 ? layout.pages[safePage] : null
   const pageWidth = currentPageLayout
     ? currentPageLayout.end - currentPageLayout.start
@@ -613,6 +619,23 @@ export function ReaderScreen({
             // 青空文庫テキストから生成した HTML（エスケープ済み）
             dangerouslySetInnerHTML={{ __html: data.body.bodyHtml }}
           />
+        )}
+        {data && (
+          <div
+            className={page === 0 ? 'reader-cover' : 'reader-cover reader-cover--turned'}
+            aria-hidden={page !== 0}
+          >
+            <div className="reader-cover-inner">
+              <h1 className="reader-cover-title">
+                {data.book.title}
+                {data.book.subtitle && (
+                  <span className="reader-cover-subtitle">{data.book.subtitle}</span>
+                )}
+              </h1>
+              <span className="reader-cover-rule" aria-hidden="true" />
+              <p className="reader-cover-author">{authorLabel(data.book) || '著者不明'}</p>
+            </div>
+          </div>
         )}
       </div>
 

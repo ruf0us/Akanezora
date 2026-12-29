@@ -124,6 +124,101 @@
   object-fit: contain;
 }
 
+/*
+ * 表紙（1ページ目）。横書きの岩波文庫風。
+ * 配色はテーマの背景色・文字色（--bg / --fg）に従い、ページ送りで左へ抜ける。
+ */
+.reader-cover {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: calc(28px + env(safe-area-inset-top, 0px)) 22px
+    calc(28px + env(safe-area-inset-bottom, 0px));
+  background: var(--bg);
+  color: var(--fg);
+  writing-mode: horizontal-tb;
+  transform: translate3d(0, 0, 0);
+  transition: transform 180ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  will-change: transform;
+  pointer-events: none;
+}
+
+.reader-cover::before,
+.reader-cover::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+
+/* 外枠と内枠の二重罫 */
+.reader-cover::before {
+  inset: 16px;
+  border: 1px solid var(--fg);
+}
+
+.reader-cover::after {
+  inset: 21px;
+  border: 1px solid var(--fg);
+}
+
+.reader-cover--turned {
+  transform: translate3d(-100%, 0, 0);
+}
+
+.reader-cover-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 420px;
+  padding: 24px 16px;
+  text-align: center;
+}
+
+.reader-cover-title {
+  margin: 0;
+  font-family: var(--reader-font);
+  font-size: clamp(22px, min(7.2vw, 6.8vh), 40px);
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: 0.08em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.reader-cover-subtitle {
+  display: block;
+  margin-top: 0.5em;
+  font-size: clamp(13px, min(4vw, 4vh), 21px);
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.06em;
+}
+
+.reader-cover-rule {
+  display: block;
+  width: 48px;
+  height: 1px;
+  margin: clamp(14px, 3.2vh, 26px) 0 clamp(12px, 2.8vh, 22px);
+  background: var(--fg);
+}
+
+.reader-cover-author {
+  margin: 0;
+  font-family: var(--reader-font);
+  font-size: clamp(13px, min(4vw, 4vh), 19px);
+  font-weight: 500;
+  line-height: 1.6;
+  letter-spacing: 0.14em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
 /* タップゾーン（左25%: 次ページ / 中央50%: コントローラ / 右25%: 前ページ） */
 .reader-tap-layer {
   position: absolute;
