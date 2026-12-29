@@ -588,7 +588,8 @@ export function ReaderScreen({
         : 0
 
   // 現在ページの表示窓に合わせて、左右マスクと横方向の移動量を決める。
-  // page 0 は表紙のため、本文トラックは最初の本文ページ（page 1 以降は page - 1）を表示しておく。
+  // page 0 は表紙のため、本文トラックは最初の本文ページ（page 1 以降は page - 1）を表示する。
+  // 表紙表示中は本文の1ページ目を画面の左外に置き、次ページへ進むと左からスライドしてくるようにする。
   const textPage = Math.max(0, page - 1)
   const safePage = layout.pages.length > 0 ? Math.min(textPage, layout.pages.length - 1) : -1
   const currentPageLayout = safePage >= 0 ? layout.pages[safePage] : null
@@ -596,7 +597,8 @@ export function ReaderScreen({
     ? currentPageLayout.end - currentPageLayout.start
     : Math.max(0, layout.width - 2 * PAD_X)
   const mask = Math.max(0, (layout.width - pageWidth) / 2)
-  const tx = currentPageLayout ? currentPageLayout.start - mask : 0
+  const coverOffset = page === 0 && layout.pages.length > 0 ? -layout.width : 0
+  const tx = (currentPageLayout ? currentPageLayout.start - mask : 0) + coverOffset
 
   const rootStyle: ReaderStyle = {
     '--font-size': `${settings.fontSize}px`,

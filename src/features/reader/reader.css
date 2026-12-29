@@ -165,8 +165,9 @@
   border: 1px solid var(--fg);
 }
 
+/* 表紙が右へ抜け、次の本文ページが左から入ってくる（通常のページ送りと同じ向き） */
 .reader-cover--turned {
-  transform: translate3d(-100%, 0, 0);
+  transform: translate3d(100%, 0, 0);
 }
 
 .reader-cover-inner {
