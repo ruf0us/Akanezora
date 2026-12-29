@@ -162,7 +162,7 @@
 
 .reader-cover::after {
   inset: 21px;
-  border: 1px solid var(--fg);
+  border: 0.5px solid var(--fg);
 }
 
 /* 表紙が右へ抜け、次の本文ページが左から入ってくる（通常のページ送りと同じ向き） */
